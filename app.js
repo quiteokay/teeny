@@ -194,7 +194,7 @@
     Object.keys(L).forEach(function (k) { out.removed.push(L[k]); });
     var lg = gamesOnDays(live), pg = gamesOnDays(prev);
     Object.keys(pg).forEach(function (id) { if (!lg[id]) out.newGames.push(id); });
-    Object.keys(prev).forEach(function (k) { if (["days", "version", "updated"].indexOf(k) < 0 && JSON.stringify(prev[k]) !== JSON.stringify(live[k])) out.other.push(k); });
+    Object.keys(prev).forEach(function (k) { if (["days", "version", "updated", "updatedAt"].indexOf(k) < 0 && JSON.stringify(prev[k]) !== JSON.stringify(live[k])) out.other.push(k); });
     out.any = out.added.length + out.changed.length + out.removed.length + out.other.length > 0;
     return out;
   }
@@ -518,7 +518,7 @@
         if (!ok) throw new Error("cancelled");
         edits.forEach(function (ed) { if (getAt(json, ed.path) !== undefined) setAt(json, ed.path, ed.to); });
         json.version = stagingVersion(String(live.version), json.version);
-        json.updated = pragueNow();
+        json.updated = pragueNow(); if ("updatedAt" in json) json.updatedAt = new Date().toISOString().replace(/\.\d+Z$/, "Z");
         var n = edits.length;
         return commitFiles([
           { path: TRIP + "trip-preview.json", content: JSON.stringify(json, null, 2) },
@@ -546,7 +546,7 @@
       return confirmBox("Promote staging to live?", "<p>Live goes from <b>v" + esc(live.version) + "</b> to <b>v" + ver + "</b>, with:</p>" + diffList(df) +
         '<p class="muted small">Share cards for the days rebuild automatically a minute or two later.</p>', "Promote", true).then(function (ok) {
         if (!ok) return;
-        var out = clone(prev); out.version = ver; out.updated = pragueNow();
+        var out = clone(prev); out.version = ver; out.updated = pragueNow(); if ("updatedAt" in live || "updatedAt" in out) out.updatedAt = new Date().toISOString().replace(/\.\d+Z$/, "Z");
         var page = r[2].text   // same edits as promote_html.sh
           .replace(/trip-preview\.json/g, "trip.json").replace("PREVIEW · ", "").replace("· Staging v", "· v")
           .replace("manifest-preview.webmanifest", "manifest.webmanifest").replace('web-app-title" content="Staging"', 'web-app-title" content="Christmasiest"');
